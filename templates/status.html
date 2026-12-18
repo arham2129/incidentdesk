@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<h1>{{ team.name }} service status</h1><section>{% for i in items %}<div class="entry"><strong>{{ i.phase }}</strong><p>{{ i.public_summary }}</p></div>{% empty %}No active public advisories.{% endfor %}</section>{% endblock %}

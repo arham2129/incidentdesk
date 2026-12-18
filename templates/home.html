@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="split">
+        <h1>Incidents <span class="muted">{{ open_count }} active</span></h1>
+        <button class="primary"
+                onclick="document.querySelector('dialog').showModal()">Report incident</button>
+    </div>
+    <dialog class="panel"><form class="stack" data-url="/api/incidents/"><h2>Report incident</h2><label>Team<select name="team" required>{% for t in teams %}<option value="{{ t.id }}">{{ t.organization }} / {{ t }}</option>{% endfor %}</select></label><label>Internal title<input name="title" maxlength="120" required></label><label>Severity<select name="severity"><option value="P1">P1 · 15 minutes</option><option value="P2" selected>P2 · 1 hour</option><option value="P3">P3 · 4 hours</option></select></label><label>Public status message (optional)<textarea name="public_summary" maxlength="160"></textarea></label><p role="alert"></p><button type="submit" class="primary">Report</button> <button type="button" onclick="this.closest('dialog').close()">Cancel</button></form></dialog>
+    <style>
+        @media(min-width:801px) {
+            .grid {
+                grid-template-columns: 32% 1fr
+            }
+        }
+
+        .ticket {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            padding: 20px;
+            border-left: 4px solid transparent;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .ticket:hover,
+        .ticket[aria-current] {
+            background: #e9eaff;
+            border-left-color: var(--key)
+        }
+
+        .ticket b {
+            display: block;
+            margin: 8px 0
+        }
+
+        .timeline {
+            margin: 24px 0;
+            border-left: 2px solid var(--line);
+            padding-left: 20px
+        }
+
+        .note {
+            position: relative;
+            padding-bottom: 22px;
+            overflow-wrap: anywhere
+        }
+
+        .note:before {
+            content: "";
+            position: absolute;
+            left: -26px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            background: var(--key);
+            border-radius: 50%
+        }
+
+        .note p {
+            margin-top: 6px;
+            white-space: pre-wrap
+        }
+    </style>
+    <div class="grid"><aside>{% for i in items %}<a href="?id={{ i.id }}#thread"
+                                                    class="ticket"
+                                                    {% if i == current %}aria-current="true"{% endif %}><div class="split"><strong class="{% if i.severity == 'P1' %}warn{% endif %}">{{ i.severity }}</strong><small>INC-{{ i.id }}</small></div><b>{{ i.title }}</b><small>{{ i.phase }} · {{ i.team }}</small></a>{% empty %}No incidents. Team membership is managed in Django admin.{% endfor %}</aside>
+    {% if current %}<section id="thread"><div class="split"><h2>{{ current.title }}</h2><a href="/status/{{ current.team.status_id }}/">Public status</a></div>
+        <div class="row"><strong class="accent">{{ current.phase }}</strong><span>{{ current.owner|default:"Unassigned" }}</span>{% if current.escalated %}<b class="warn">Escalated</b>{% endif %}{% if not current.resolved %}<small>Due {{ current.deadline|date:"M j · H:i" }} UTC</small>{% endif %}</div>
+        <div class="timeline">{% for u in current.updates.all %}<div class="note"><div class="split"><b>{{ u.author|default:"IncidentDesk" }}</b><time>{{ u.created|date:"M j · H:i" }} UTC</time></div><p>{{ u.body }}</p></div>{% endfor %}</div>
+        {% if not current.resolved %}<form class="stack" data-url="/api/incidents/{{ current.id }}/updates/"><label>Internal update<textarea name="body" rows="3" placeholder="What changed? What happens next?"></textarea></label><div class="row"><label>Owner<select name="owner">{% for m in current.team.members.all %}<option value="{{ m.id }}" {% if current.owner == m %}selected{% endif %}>{{ m.username }}</option>{% endfor %}</select></label><label>Status<select name="phase">{% for p in phases %}<option {% if current.phase == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label><button type="submit" class="primary" style="align-self:end">Post update</button></div><p role="alert"></p></form>{% endif %}</section>{% endif %}</div>{% endblock %}

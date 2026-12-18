@@ -1,0 +1,245 @@
+openapi: 3.0.3
+info:
+  title: incidentdesk API
+  version: '1.0'
+paths:
+  /api/incidents/:
+    get:
+      operationId: api_incidents_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+    post:
+      operationId: api_incidents_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Report'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Report'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Report'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/incidents/{id}/updates/:
+    post:
+      operationId: api_incidents_updates_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Change'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Change'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Change'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/refresh/:
+    post:
+      operationId: api_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/token/:
+    post:
+      operationId: api_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+components:
+  schemas:
+    Change:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 2000
+        phase:
+          $ref: '#/components/schemas/PhaseEnum'
+        owner:
+          type: integer
+    PhaseEnum:
+      enum:
+      - Investigating
+      - Monitoring
+      - Resolved
+      type: string
+      description: |-
+        * `Investigating` - Open
+        * `Monitoring` - Watch
+        * `Resolved` - Closed
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        team:
+          type: integer
+        title:
+          type: string
+          maxLength: 120
+        public_summary:
+          type: string
+          maxLength: 160
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        deadline:
+          type: string
+          format: date-time
+          readOnly: true
+        phase:
+          allOf:
+          - $ref: '#/components/schemas/PhaseEnum'
+          readOnly: true
+        owner:
+          type: integer
+          readOnly: true
+          nullable: true
+        escalated:
+          type: boolean
+          readOnly: true
+      required:
+      - deadline
+      - escalated
+      - id
+      - owner
+      - phase
+      - severity
+      - team
+      - title
+    SeverityEnum:
+      enum:
+      - P1
+      - P2
+      - P3
+      type: string
+      description: |-
+        * `P1` - High
+        * `P2` - Medium
+        * `P3` - Low
+    TokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - password
+      - refresh
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

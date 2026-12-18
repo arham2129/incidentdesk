@@ -1,0 +1,50 @@
+x-service: &service
+  build: .
+  environment:
+    PGHOST: db
+    PGPASSWORD: postgres
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:-local-demo-only-change-before-hosting-345982314}
+    GITHUB_ID: ${GITHUB_ID:-}
+    GITHUB_SECRET: ${GITHUB_SECRET:-}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: incidentdesk
+      POSTGRES_PASSWORD: postgres
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d incidentdesk"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  setup:
+    <<: *service
+    command: sh -c "python manage.py migrate && python manage.py seed"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  web:
+    <<: *service
+    ports: ["127.0.0.1:8423:8000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  worker:
+    <<: *service
+    command: celery -A core.celery:app worker -B -c 2 -l INFO
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+volumes:
+  data:
