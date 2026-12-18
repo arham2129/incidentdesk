@@ -4,6 +4,8 @@
 
 Coordinate incident response in Django. Teams share live updates, escalate overdue incidents and publish advisories without exposing internal notes.
 
+[Watch the 18-second dashboard walkthrough](docs/tour.mp4) · Captioned MP4 using project screenshots
+
 ![IncidentDesk dashboard with fictional demo data](docs/desktop.png)
 
 ## Run the demo
