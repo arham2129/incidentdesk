@@ -1,6 +1,6 @@
 # IncidentDesk
 
-[![Verify](https://github.com/arham2129/incidentdesk-django/actions/workflows/verify.yml/badge.svg)](https://github.com/arham2129/incidentdesk-django/actions/workflows/verify.yml) · [Mobile view](docs/mobile.png) · [OpenAPI](docs/openapi.yml) · [Tests](core/test_incidents.py)
+[![Verify](https://github.com/arham2129/incidentdesk/actions/workflows/verify.yml/badge.svg)](https://github.com/arham2129/incidentdesk/actions/workflows/verify.yml) · [Mobile view](docs/mobile.png) · [OpenAPI](docs/openapi.yml) · [Tests](core/test_incidents.py)
 
 Coordinate incident response in Django. Teams share live updates, escalate overdue incidents and publish advisories without exposing internal notes.
 
